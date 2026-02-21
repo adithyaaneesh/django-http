@@ -1,14 +1,14 @@
-from django.shortcuts import render
+from django.shortcuts import render,redirect
 from django.http import JsonResponse
 from .models import Student
 import json
 from django.views.decorators.csrf import csrf_exempt
+from .forms import StudentForm
 
 # Create your views here.
 
 
-# GET - List students
-
+# GET - List students                
 def get_students(request):
     students = list(Student.objects.values())
     return JsonResponse(students, safe=False)
@@ -26,8 +26,9 @@ def create_student(request):
         )
         return JsonResponse({"message": "Student created"}, status=201)
 
-@csrf_exempt
+
 # PUT - Update student
+@csrf_exempt
 def update_student(request, id):
     if request.method == "PUT":
         data = json.loads(request.body)
@@ -35,7 +36,7 @@ def update_student(request, id):
         student.name = data['name']
         student.age = data['age']
         student.email = data['email']
-        student.save()
+        student.save() 
         return JsonResponse({"message": "Student updated"})
 
 @csrf_exempt
@@ -46,3 +47,29 @@ def delete_student(request, id):
         student.delete()
         return JsonResponse({"message": "Student deleted"})
 
+
+# FORMS
+
+def student_create(request):
+    if request.method == "POST":
+        form = StudentForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('student_create')
+    else:
+        form = StudentForm()
+    return render(request, 'student_form.html', {'form': form})
+
+
+# MODELFORM
+
+def add_student(request):
+    if request.method == 'POST':
+        form = StudentForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('student_success')
+    else:
+        form = StudentForm()
+
+    return render(request, 'add_student.html', {'form': form})
